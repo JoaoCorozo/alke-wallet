@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banca en Línea - Inicio de Sesión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FF6600">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .bank-logo {
+            color: #FF6600;
+            font-weight: 900;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .bank-logo span {
+            color: #003399;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="wallet-container login-view justify-content-center">
+            <div class="bank-logo">Alke<span>Wallet</span></div>
+            <h2>Banca Personas</h2>
+
+            <div id="alert-container"></div>
+
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" placeholder="nombre@ejemplo.com" required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary-custom" id="loginBtn">Iniciar sesión</button>
+            </form>
+            <div class="text-center mt-3">
+                <a href="#" class="small">¿Olvidaste tu clave?</a>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="logic.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#loginForm').off('submit').on('submit', function (e) {
+                e.preventDefault();
+
+                const email = $('#email').val();
+                const password = $('#password').val();
+
+                if (password === '1234') {
+                    $('#alert-container').html(`
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <strong>¡Éxito!</strong> Redirigiendo al menú...
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    `);
+
+                    setTimeout(function () {
+                        window.location.href = 'menu.html';
+                    }, 1000);
+                } else {
+                    $('#alert-container').html(`
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong>Error:</strong> Credenciales incorrectas. (Intente con clave 1234)
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    `);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

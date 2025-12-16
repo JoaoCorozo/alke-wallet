@@ -1,6 +1,7 @@
 const CACHE_NAME = 'alke-wallet-v1';
 const ASSETS = [
     './',
+    './index.html',
     './login.html',
     './menu.html',
     './deposit.html',
