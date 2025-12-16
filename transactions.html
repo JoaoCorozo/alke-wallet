@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimientos - Alke Wallet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="wallet-container">
+            <h2>Últimos Movimientos</h2>
+
+            <div class="mb-4">
+                <label for="filter-type" class="form-label small">Filtrar por tipo:</label>
+                <select id="filter-type" class="form-select">
+                    <option value="todos">Todos los movimientos</option>
+                    <option value="compra">Compras</option>
+                    <option value="deposito">Depósitos</option>
+                    <option value="transferencia_recibida">Transferencias Recibidas</option>
+                    <option value="transferencia_enviada">Transferencias Enviadas</option>
+                </select>
+            </div>
+
+            <div class="transactions-list mb-4" id="transactions-container">
+            </div>
+
+            <div class="nav-back text-center">
+                <a href="menu.html" class="btn btn-outline-secondary w-100">Volver al Menú Principal</a>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="logic.js"></script>
+    <script>
+        $(document).ready(function () {
+            const transactions = JSON.parse(localStorage.getItem('walletTransactions')) || [];
+
+            function getTipoTransaccion(category) {
+                const map = {
+                    'compra': 'Compra',
+                    'deposito': 'Depósito',
+                    'transferencia_recibida': 'Abono',
+                    'transferencia_enviada': 'Transferencia',
+                    'varios': 'Movimiento'
+                };
+                return map[category] || category;
+            }
+
+            function mostrarUltimosMovimientos(filtro) {
+                const container = $('#transactions-container');
+                container.empty();
+
+                const filtered = transactions.filter(t => {
+                    if (filtro === 'todos') return true;
+                    const cat = t.category || 'varios';
+                    return cat === filtro;
+                });
+
+                if (filtered.length === 0) {
+                    container.html('<p class="text-center text-muted">No se encontraron movimientos.</p>');
+                    return;
+                }
+
+                filtered.forEach(t => {
+                    const isCredit = t.type === 'credit';
+                    const colorClass = isCredit ? '#003399' : '#dc3545';
+                    const sign = isCredit ? '+' : '-';
+                    const borderStyle = isCredit ? '' : 'border-left-color: #dc3545;';
+                    const categoryLabel = getTipoTransaccion(t.category);
+
+                    const itemHtml = `
+                        <div class="transaction-item d-flex justify-content-between align-items-center" style="${borderStyle}">
+                            <div>
+                                <div class="fw-bold text-dark">${t.detail}</div>
+                                <div class="d-flex gap-2">
+                                    <small class="text-muted">${t.date}</small>
+                                    <small class="text-secondary fst-italic">(${categoryLabel})</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold" style="color: ${colorClass};">
+                                    ${sign} ${formatCurrency(t.amount).replace('$ ', '$')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.append(itemHtml);
+                });
+            }
+
+            mostrarUltimosMovimientos('todos');
+
+            $('#filter-type').change(function () {
+                const selected = $(this).val();
+                mostrarUltimosMovimientos(selected);
+            });
+        });
+    </script>
+</body>
+
+</html>

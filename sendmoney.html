@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferir - Alke Wallet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .contact-item {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .contact-item.active {
+            background-color: #e3f2fd;
+            border-left: 4px solid #FF6600;
+        }
+
+        #add-contact-form-container {
+            display: none;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="wallet-container">
+            <h2>Transferir</h2>
+
+            <div id="main-alert-container"></div>
+
+            <div class="input-group mb-3">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                <input type="text" id="search-contact" class="form-control border-start-0"
+                    placeholder="Buscar destinatario por nombre...">
+            </div>
+
+            <button type="button" id="btn-toggle-add-contact" class="btn btn-outline-primary w-100 mb-3 py-2"
+                style="border-style: dashed; border-color: #FF6600; color: #FF6600;">
+                <i class="bi bi-person-plus-fill"></i> Agregar Nuevo Contacto
+            </button>
+
+            <div id="add-contact-form-container">
+                <h6 class="mb-3">Nuevo Contacto</h6>
+                <form id="newContactForm">
+                    <div class="row g-2">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label small">Nombre</label>
+                            <input type="text" class="form-control form-control-sm" id="new-name" required>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label small">Alias</label>
+                            <input type="text" class="form-control form-control-sm" id="new-alias" required>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label small">Banco</label>
+                            <select class="form-select form-select-sm" id="new-bank" required>
+                                <option value="">Seleccione...</option>
+                                <option value="Estado">Banco Estado</option>
+                                <option value="Chile">Banco de Chile</option>
+                                <option value="Santander">Santander</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small">N° Cuenta</label>
+                            <input type="number" class="form-control form-control-sm" id="new-cbu" required>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Guardar</button>
+                        <button type="button" id="btn-cancel-add" class="btn btn-secondary btn-sm">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <h6 class="text-muted mb-2">Destinatarios</h6>
+            <div class="list-group list-group-flush mb-4" id="contact-list">
+                <div class="list-group-item contact-item" data-name="Juan Pérez">
+                    <div class="fw-bold" style="color: #003399;">Juan Pérez</div>
+                    <small class="text-muted">Banco Estado - Cta RUT</small>
+                </div>
+                <div class="list-group-item contact-item" data-name="María Gonzalez">
+                    <div class="fw-bold" style="color: #003399;">María Gonzalez</div>
+                    <small class="text-muted">Banco de Chile - Cta Cte</small>
+                </div>
+            </div>
+
+            <div id="send-money-area" style="display: none; border-top: 1px solid #ccc; padding-top: 20px;">
+                <h5 class="text-center mb-3">Enviar a <span id="selected-contact-name" class="text-primary"></span></h5>
+                <div class="input-group mb-3">
+                    <span class="input-group-text">$</span>
+                    <input type="number" id="transfer-amount" class="form-control" placeholder="Monto">
+                </div>
+                <button id="btn-confirm-send" class="btn btn-primary-custom">Enviar Dinero</button>
+            </div>
+
+            <div id="transfer-success-msg" class="alert alert-success mt-3" style="display: none;">
+                <strong>¡Transferencia Exitosa!</strong><br>
+                El dinero ha sido enviado correctamente.
+            </div>
+
+            <div class="nav-back text-center mb-4">
+                <a href="menu.html" class="btn btn-outline-secondary w-100">Volver al Menú</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="logic.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#btn-toggle-add-contact').click(function () {
+                $('#add-contact-form-container').slideDown();
+                $(this).hide();
+            });
+
+            $('#btn-cancel-add').click(function () {
+                $('#add-contact-form-container').slideUp();
+                $('#btn-toggle-add-contact').fadeIn();
+                $('#newContactForm')[0].reset();
+            });
+
+            $('#newContactForm').submit(function (e) {
+                e.preventDefault();
+
+                const name = $('#new-name').val();
+                const alias = $('#new-alias').val();
+                const bank = $('#new-bank').val();
+                const cbu = $('#new-cbu').val();
+
+                if (name && alias && bank && cbu) {
+                    const newContactHtml = `
+                        <div class="list-group-item contact-item" data-name="${name}">
+                            <div class="fw-bold" style="color: #003399;">${name} (${alias})</div>
+                            <small class="text-muted">${bank} - N° ${cbu}</small>
+                        </div>
+                    `;
+                    $('#contact-list').append(newContactHtml);
+
+                    alert('Contacto Agregado');
+                    $('#btn-cancel-add').click();
+                }
+            });
+
+            $('#search-contact').on('keyup', function () {
+                const value = $(this).val().toLowerCase();
+                $('#contact-list .contact-item').filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+
+            $(document).on('click', '.contact-item', function () {
+                $('.contact-item').removeClass('active');
+                $(this).addClass('active');
+
+                const name = $(this).data('name');
+                $('#selected-contact-name').text(name);
+                $('#send-money-area').fadeIn();
+                $('#transfer-success-msg').hide();
+            });
+
+            $('#btn-confirm-send').click(function () {
+                const amount = parseInt($('#transfer-amount').val());
+                const name = $('#selected-contact-name').text();
+                const currentBalance = getBalance();
+
+                if (isNaN(amount) || amount <= 0) {
+                    alert('Ingrese un monto válido');
+                    return;
+                }
+
+                if (amount > currentBalance) {
+                    alert('Saldo insuficiente');
+                    return;
+                }
+
+                updateBalance(-amount);
+                addTransaction('debit', amount, `Transferencia a ${name}`, 'transferencia_enviada');
+
+                $('#send-money-area').hide();
+                $('#transfer-success-msg').fadeIn();
+                $('#transfer-amount').val('');
+
+                setTimeout(function () {
+                    window.location.href = 'menu.html';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+
+</html>

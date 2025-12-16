@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depositar - Alke Wallet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="wallet-container">
+            <h2>Depositar a tu Cuenta</h2>
+
+            <div id="alert-container"></div>
+
+            <div class="alert alert-light border text-center mb-3">
+                <small class="text-muted">Saldo actual:</small>
+                <div id="current-balance" class="fw-bold fs-5 text-primary"></div>
+            </div>
+
+            <form id="depositForm">
+                <div class="alert alert-info border-0" role="alert"
+                    style="background-color: #e3f2fd; color: #003399; font-size: 0.9em;">
+                    Ingresa los datos para simular un abono a tu CuentaRUT.
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="deposit-rut" class="form-label">RUT Depositante</label>
+                        <input type="text" class="form-control" id="deposit-rut" placeholder="12.345.678-9" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="deposit-name" class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" id="deposit-name" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="amount" class="form-label">Monto a depositar</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" class="form-control" id="amount" placeholder="0" min="1000" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom">Confirmar Depósito</button>
+            </form>
+
+            <div id="deposit-legend" class="text-center mt-3 fw-bold text-success" style="display: none;"></div>
+
+            <div class="nav-back text-center">
+                <a href="menu.html" class="btn btn-outline-secondary w-100">Cancelar</a>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="logic.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#current-balance').text(formatCurrency(getBalance()));
+
+            $('#depositForm').submit(function (e) {
+                e.preventDefault();
+
+                const rut = $('#deposit-rut').val();
+                const name = $('#deposit-name').val();
+                const amount = parseInt($('#amount').val());
+
+                if (isNaN(amount) || amount <= 0) {
+                    $('#alert-container').html(`
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            Por favor ingrese un monto válido.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    `);
+                    return;
+                }
+
+                updateBalance(amount);
+                addTransaction('credit', amount, `Depósito de ${name}`, 'deposito');
+
+                $('#alert-container').html(`
+                    <div class="alert alert-success role="alert">
+                        ¡Depósito realizado con éxito!
+                    </div>
+                `);
+
+                $('#deposit-legend').text('Monto depositado: ' + formatCurrency(amount)).fadeIn();
+
+                setTimeout(function () {
+                    window.location.href = 'menu.html';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+
+</html>
